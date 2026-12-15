@@ -1,0 +1,208 @@
+
+/* Global Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  background: #f4f7fb;
+  color: #2d3748;
+  padding: 30px 15px;
+}
+
+/* Main Heading */
+h1 {
+  text-align: center;
+  color: #2563eb;
+  font-size: 45px;
+  margin-bottom: 50px;
+  font-weight: 700;
+}
+
+/* Dashboard Summary */
+section {
+  max-width: 1000px;
+  margin: 0 auto 35px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  
+}
+
+section h3 {
+  background: white;
+  padding: 25px 15px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 18px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+  border-bottom: 4px solid #2563eb;
+}
+
+section h3:nth-child(1) {
+  color: #16a34a;
+  border-color: #16a34a;
+}
+
+section h3:nth-child(2) {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+section h3:nth-child(3) {
+  color: #2563eb;
+  border-color: #2563eb;
+}
+
+/* Transaction History Heading */
+h2 {
+  max-width: 1000px;
+  margin: 35px auto 20px;
+  color: #1e293b;
+  font-size: 24px;
+}
+
+/* Transaction Card */
+div:has(> h3) {
+  background: white;
+  max-width: 1000px;
+  margin: 15px auto;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* Transaction Title */
+div > h3 {
+  color: #1e40af;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+/* Transaction Details */
+div > p {
+  color: #64748b;
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+/* Buttons */
+button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 8px 0 0;
+  transition: 0.3s ease;
+}
+
+button:first-of-type {
+  background: #2563eb;
+  color: white;
+}
+
+button:first-of-type:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+button:last-of-type {
+  background: #fee2e2;
+  color: black;
+}
+
+button:last-of-type:hover {
+  background: #dc2626;
+  color: white;
+}
+
+/* Loading and Empty Message */
+body > #root > p {
+  text-align: center;
+  font-size: 18px;
+  margin-top: 50px;
+  color: #64748b;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  body {
+    padding: 20px 12px;
+  }
+
+  h1 {
+    font-size: 30px;
+  }
+
+  section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  section h3 {
+    padding: 20px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 25px;
+  }
+
+  div:has(> h3) {
+    padding: 15px;
+  }
+
+  button {
+    padding: 9px 15px;
+  }
+}
+
+/* Forms */
+form {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 25px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+input,
+select {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: lightblue;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+form button {
+  background: lightblue;
+  color: white;
+}
+
+form button:hover {
+  background: lightblue;
+}
+.logout{
+  padding: 10px;
+  margin-bottom: 30px;
+}
