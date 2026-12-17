@@ -1,33 +1,64 @@
+
 import { useState } from "react";
 
 function EditTransaction({ transaction, onUpdate, onCancel }) {
   const [formData, setFormData] = useState({
-    title: transaction.title,
-    amount: transaction.amount,
-    type: transaction.type,
-    category: transaction.category,
+    title: transaction.title || "",
+    amount: transaction.amount || "",
+    type: transaction.type || "expense",
+    category: transaction.category || "Other",
     date: transaction.date
+      ? transaction.date.substring(0, 10)
+      : ""
   });
 
+  const [saving, setSaving] = useState(false);
+
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.title.trim() || Number(formData.amount) <= 0) {
+    const transactionId = transaction._id || transaction.id;
+
+    if (!transactionId) {
+      alert("Transaction ID not found");
+      return;
+    }
+
+    if (
+      !formData.title.trim() ||
+      !Number.isFinite(Number(formData.amount)) ||
+      Number(formData.amount) <= 0 ||
+      !formData.category ||
+      !formData.date
+    ) {
       alert("Enter valid transaction details");
       return;
     }
 
-    await onUpdate(transaction.id, {
-      ...formData,
-      amount: Number(formData.amount)
-    });
+    try {
+      setSaving(true);
+
+      await onUpdate(transactionId, {
+        ...formData,
+        title: formData.title.trim(),
+        amount: Number(formData.amount)
+      });
+
+    } catch (error) {
+      console.error("Edit transaction error:", error);
+      alert("Unable to update transaction");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -36,6 +67,8 @@ function EditTransaction({ transaction, onUpdate, onCancel }) {
 
       <input
         name="title"
+        type="text"
+        placeholder="Transaction title"
         value={formData.title}
         onChange={handleChange}
         required
@@ -46,6 +79,7 @@ function EditTransaction({ transaction, onUpdate, onCancel }) {
         type="number"
         min="0.01"
         step="0.01"
+        placeholder="Amount"
         value={formData.amount}
         onChange={handleChange}
         required
@@ -55,6 +89,7 @@ function EditTransaction({ transaction, onUpdate, onCancel }) {
         name="type"
         value={formData.type}
         onChange={handleChange}
+        required
       >
         <option value="income">Income</option>
         <option value="expense">Expense</option>
@@ -64,6 +99,7 @@ function EditTransaction({ transaction, onUpdate, onCancel }) {
         name="category"
         value={formData.category}
         onChange={handleChange}
+        required
       >
         <option value="Food">Food</option>
         <option value="Travel">Travel</option>
@@ -81,8 +117,15 @@ function EditTransaction({ transaction, onUpdate, onCancel }) {
         required
       />
 
-      <button type="submit">Save Changes</button>
-      <button type="button" onClick={onCancel}>
+      <button type="submit" disabled={saving}>
+        {saving ? "Saving..." : "Save Changes"}
+      </button>
+
+      <button
+        type="button"
+        onClick={onCancel}
+        disabled={saving}
+      >
         Cancel
       </button>
     </form>
