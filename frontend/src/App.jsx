@@ -1,9 +1,11 @@
 
+
 import { useEffect, useState } from "react";
 import "./App.css";
 import Register from "./Register";
 import Login from "./Login";
 import axios from "axios";
+
 import TransactionForm from "./components/TransactionForm";
 import EditTransaction from "./components/EditTransaction";
 
@@ -14,53 +16,54 @@ import {
   deleteTransaction
 } from "./services/transactionService";
 
+const API_URL = process.env.REACT_APP_API_URL;
+
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(
     localStorage.getItem("isLoggedIn") === "true"
   );
 
   const [showRegister, setShowRegister] = useState(false);
-
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
-  // Login function
+  // Login
   const handleLogin = async (credentials) => {
     try {
-      // Replace this with your backend login API.
       console.log("Login details:", credentials);
 
       localStorage.setItem("isLoggedIn", "true");
       setIsLoggedIn(true);
-
     } catch (error) {
       alert("Login failed");
     }
   };
 
+  // Register
   const handleRegister = async (userData) => {
-  try {
-    // Connect to Node.js registration API
-    const response = await axios.post(
-      "http://localhost:5000/api/auth/register",
-      userData,
-      { withCredentials: true }
-    );
+    try {
+      await axios.post(
+        `${API_URL}/api/auth/register`,
+        userData
+      );
 
-    alert("Registration successful!");
+      alert("Registration successful!");
 
-    localStorage.setItem("isLoggedIn", "true");
-    setIsLoggedIn(true);
+      localStorage.setItem("isLoggedIn", "true");
+      setIsLoggedIn(true);
 
-  } catch (error) {
-    alert(
-      error.response?.data?.message ||
-      "Registration failed"
-    );
-  }
-};
-  // Logout function
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Registration failed"
+      );
+    }
+  };
+
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");
     setIsLoggedIn(false);
@@ -76,7 +79,8 @@ function App() {
       setTransactions(data);
 
     } catch (error) {
-      console.error("Error fetching transactions:", error);
+      console.error("Fetch error:", error.response?.data || error.message);
+      alert("Unable to fetch transactions");
     } finally {
       setLoading(false);
     }
@@ -91,20 +95,36 @@ function App() {
   // Add transaction
   const handleAdd = async (transaction) => {
     try {
+      console.log("Adding transaction:", transaction);
+
       const newTransaction = await addTransaction(transaction);
 
-      setTransactions((prev) => [...prev, newTransaction]);
+      setTransactions((prev) => [
+        ...prev,
+        newTransaction
+      ]);
+
+      alert("Transaction added successfully!");
+
     } catch (error) {
-      alert("Unable to add transaction");
+      console.error(
+        "Add transaction error:",
+        error.response?.data || error.message
+      );
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to add transaction"
+      );
     }
   };
 
-  // Edit transaction
+  // Edit
   const handleEdit = (transaction) => {
     setEditingId(transaction.id);
   };
 
-  // Update transaction
+  // Update
   const handleUpdate = async (id, updatedData) => {
     try {
       const updatedTransaction = await updateTransaction(
@@ -120,12 +140,15 @@ function App() {
 
       setEditingId(null);
 
+      alert("Transaction updated successfully!");
+
     } catch (error) {
+      console.error("Update error:", error.response?.data || error.message);
       alert("Unable to update transaction");
     }
   };
 
-  // Delete transaction
+  // Delete
   const handleDelete = async (id) => {
     try {
       await deleteTransaction(id);
@@ -134,7 +157,10 @@ function App() {
         prev.filter((item) => item.id !== id)
       );
 
+      alert("Transaction deleted successfully!");
+
     } catch (error) {
+      console.error("Delete error:", error.response?.data || error.message);
       alert("Unable to delete transaction");
     }
   };
@@ -150,14 +176,14 @@ function App() {
 
   const balance = income - expenses;
 
-  // Show Login or Register
+  // Login / Register
   if (!isLoggedIn) {
     return showRegister ? (
-    <Register
-      onRegister={handleRegister}
-      onShowLogin={() => setShowRegister(false)}
-    />
-  ) : (
+      <Register
+        onRegister={handleRegister}
+        onShowLogin={() => setShowRegister(false)}
+      />
+    ) : (
       <Login
         onLogin={handleLogin}
         onShowingRegister={() => setShowRegister(true)}
@@ -165,13 +191,13 @@ function App() {
     );
   }
 
-  // Expense Tracker Dashboard
   if (loading) {
     return <p>Loading transactions...</p>;
   }
 
   return (
     <div className="dashboard">
+
       <header>
         <h1>Smart Expense Tracker</h1>
 
@@ -222,6 +248,7 @@ function App() {
           </div>
         ))
       )}
+
     </div>
   );
 }
