@@ -3,21 +3,34 @@ import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
-if (!API_URL) {
-  console.error("REACT_APP_API_URL is missing");
-}
+console.log("Backend URL:", API_URL);
 
 const api = axios.create({
   baseURL: API_URL,
   headers: {
     "Content-Type": "application/json"
-  }
+  },
+  timeout: 30000
 });
 
 // Get transactions
 export const getTransactions = async () => {
-  const response = await api.get("/api/transactions");
-  return response.data;
+  try {
+    const response = await api.get("/api/transactions");
+
+    console.log("Fetched transactions:", response.data);
+
+    return response.data;
+
+  } catch (error) {
+    console.error("Fetch error:", {
+      message: error.message,
+      status: error.response?.status,
+      data: error.response?.data
+    });
+
+    throw error;
+  }
 };
 
 // Add transaction
