@@ -1,6 +1,6 @@
+
 const express = require("express");
 const cors = require("cors");
-
 
 const app = express();
 
@@ -13,22 +13,18 @@ const allowedOrigins = [
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      console.log("Blocked by CORS:", origin);
-      callback(new Error("Not allowed by CORS"));
+      return callback(null, true);
     }
+
+    console.log("Blocked CORS origin:", origin);
+    return callback(new Error("Not allowed by CORS"));
   },
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-  credentials: true
+  allowedHeaders: ["Content-Type", "Authorization"]
 }));
+
 app.use(express.json());
 
-const transactionRoutes = require("./routes/transactionRoutes");
-app.use("/api/transactions", transactionRoutes);
-
-// Temporary database
 let transactions = [];
 
 app.get("/", (req, res) => {
@@ -49,9 +45,22 @@ app.get("/api/transactions", (req, res) => {
 
 // Add transaction
 app.post("/api/transactions", (req, res) => {
+  const { title, amount, type, category, date } = req.body;
+
+  if (!title || amount === undefined || !type || !category || !date) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide all transaction details"
+    });
+  }
+
   const transaction = {
     id: Date.now().toString(),
-    ...req.body
+    title,
+    amount: Number(amount),
+    type,
+    category,
+    date
   };
 
   transactions.push(transaction);
@@ -59,6 +68,58 @@ app.post("/api/transactions", (req, res) => {
   res.status(201).json({
     success: true,
     transaction
+  });
+});
+
+// Update transaction
+app.put("/api/transactions/:id", (req, res) => {
+  const { id } = req.params;
+
+  const index = transactions.findIndex(
+    item => item.id === id
+  );
+
+  if (index === -1) {
+    return res.status(404).json({
+      success: false,
+      message: "Transaction not found"
+    });
+  }
+
+  transactions[index] = {
+    ...transactions[index],
+    ...req.body,
+    id
+  };
+
+  res.json({
+    success: true,
+    transaction: transactions[index]
+  });
+});
+
+// Delete transaction
+app.delete("/api/transactions/:id", (req, res) => {
+  const { id } = req.params;
+
+  const exists = transactions.some(
+    item => item.id === id
+  );
+
+  if (!exists) {
+    return res.status(404).json({
+      success: false,
+      message: "Transaction not found"
+    });
+  }
+
+  transactions = transactions.filter(
+    item => item.id !== id
+  );
+
+  res.json({
+    success: true,
+    message: "Transaction deleted successfully"
   });
 });
 
