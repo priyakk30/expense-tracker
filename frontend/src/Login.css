@@ -1,69 +1,191 @@
+
+/* ===== AUTHENTICATION PAGE ===== */
+
 .auth-container {
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: lightgoldenrodyellow;
   padding: 20px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #fff4e6, #ffead5, #fce1c4);
+  font-family: "Segoe UI", Arial, sans-serif;
 }
 
-.auth-card {
+/* ===== AUTH CARD ===== */
+
+.auth-form {
   width: 100%;
-  max-width: 500px;
-  padding: 35px;
-  background: lightgrey;
-  border-radius: 18px;
-  box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+  max-width: 430px;
+  padding: 42px 38px;
+  box-sizing: border-box;
+  background: #fffdf9;
+  border: 1px solid #f5dfc9;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(128, 75, 30, 0.12);
+  animation: authFade 0.5s ease;
 }
 
-.auth-card h1 {
+/* ===== MAIN HEADING ===== */
+
+.auth-form h1 {
   text-align: center;
-  color: #181313;
+  color: #3d281b;
+  font-size: 30px;
+  font-weight: 750;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
 }
 
-.auth-card > p {
+/* ===== LOGIN / REGISTER HEADING ===== */
+.auth-form h2  {
   text-align: center;
-  color: #1a1818;
-  font-size: 1rem;
-  font-weight: bold;
-}
-
-.auth-card form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.auth-card label {
-  font-weight: 600;
-  color: #444;
-}
-
-.auth-card input {
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  color: black;
   font-size: 15px;
-}
-
-.auth-card button {
-  padding: 13px;
-  margin-top: 10px;
-  background: #c76727;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-}
-
-.auth-switch span {
-  color: #0c3cd8;
   font-weight: bold;
-  cursor: pointer;
+  margin-bottom: 15px;
 }
+.auth-form h3 {
+  text-align: center;
+  color: #e87525;
+  font-size: 25px;
+  font-weight: 650;
+  margin-bottom: 28px;
+}
+
+/* ===== INPUT FIELDS ===== */
+
+.auth-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px 16px;
+  margin-bottom: 16px;
+  border: 1px solid #ead9c8;
+  border-radius: 11px;
+  background: #fffaf4;
+  color: #3d281b;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.auth-form input::placeholder {
+  color: #a99a8b;
+}
+
+.auth-form input:focus {
+  border-color: #ed8539;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(237, 133, 57, 0.12);
+}
+
+/* ===== MAIN BUTTON ===== */
+
+.auth-form button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #f49a45, #e66b20);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 15px rgba(230, 107, 32, 0.2);
+}
+
+.auth-form button:hover {
+  background: linear-gradient(135deg, #e98530, #d95c16);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(230, 107, 32, 0.25);
+}
+
+.auth-form button:active {
+  transform: scale(0.98);
+}
+
+.auth-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ===== LOGIN / REGISTER SWITCH ===== */
+
+.auth-form p {
+  text-align: center;
+  color: #806c5d;
+  font-size: 14px;
+  margin-top: 24px;
+}
+
+/* Switch button */
+
+.auth-form p button {
+  width: auto;
+  padding: 0;
+  margin: 0 0 0 4px;
+  background: none;
+  color: #e87525;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.auth-form p button:hover {
+  background: none;
+  color: #bd5416;
+  text-decoration: underline;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== ERROR MESSAGE ===== */
 
 .auth-error {
-  color: rgb(231, 9, 27);
+  color: #dc3545;
   font-size: 14px;
+  text-align: center;
+  margin-top: 12px;
 }
+
+/* ===== ANIMATION ===== */
+
+@keyframes authFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===== MOBILE RESPONSIVE ===== */
+
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 15px;
+  }
+
+  .auth-form {
+    padding: 32px 23px;
+    border-radius: 18px;
+  }
+
+  .auth-form h1 {
+    font-size: 24px;
+  }
+
+  .auth-form h2 {
+    font-size: 20px;
+  }
+}
+
+
+

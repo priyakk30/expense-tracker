@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import './Login.css';
 
 function Register({ onRegister, onShowLogin }) {
   const [name, setName] = useState("");
@@ -28,7 +29,8 @@ function Register({ onRegister, onShowLogin }) {
     <div className="auth-container">
       <form onSubmit={handleSubmit} className="auth-form">
         <h1>Smart Expense Tracker</h1>
-        <h2>Create Account</h2>
+        <h2>Create account to manage your expenses</h2>
+        <h3>Create Account</h3>
 
         <input
           type="text"
@@ -59,7 +61,7 @@ function Register({ onRegister, onShowLogin }) {
           {loading ? "Creating account..." : "Create Account"}
         </button>
 
-        <p>
+        <p className="para">
           Already have an account?{" "}
           <button
             type="button"

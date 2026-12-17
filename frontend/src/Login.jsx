@@ -1,5 +1,7 @@
 
 import { useState } from "react";
+import './Login.css';
+
 
 function Login({ onLogin, onShowingRegister }) {
   const [email, setEmail] = useState("");
@@ -26,7 +28,8 @@ function Login({ onLogin, onShowingRegister }) {
     <div className="auth-container">
       <form onSubmit={handleSubmit} className="auth-form">
         <h1>Smart Expense Tracker</h1>
-        <h2>Login</h2>
+        <h2>Track and manage your expenses</h2>
+        <h3>Login</h3>
 
         <input
           type="email"
