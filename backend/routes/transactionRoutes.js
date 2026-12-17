@@ -1,110 +1,183 @@
+
 const express = require("express");
+
+const Transaction = require("../models/Transaction");
+const authMiddleware = require("../middleware/authMiddleware");
+
 const router = express.Router();
 
-// Temporary transaction storage
-let transactions = [];
+// All routes require authentication
+router.use(authMiddleware);
 
-// GET all transactions
-router.get("/", (req, res) => {
-  res.json(transactions);
+// GET all transactions belonging to logged-in user
+router.get("/", async (req, res) => {
+  try {
+    const transactions = await Transaction.find({
+      user: req.userId
+    }).sort({ createdAt: -1 });
+
+    res.json(transactions);
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to fetch transactions"
+    });
+  }
 });
 
-// POST new transaction
-router.post("/", (req, res) => {
-  const { title, amount, type, category, date } = req.body;
+// ADD transaction
+router.post("/", async (req, res) => {
+  try {
+    const { title, amount, type, category, date } = req.body;
 
-  if (!title || !amount || !type || !category || !date) {
-    return res.status(400).json({
-      message: "All fields are required"
+    if (
+      !title ||
+      amount === undefined ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0 ||
+      !["income", "expense"].includes(type) ||
+      !category ||
+      !date
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide valid transaction details"
+      });
+    }
+
+    const transaction = await Transaction.create({
+      user: req.userId,
+      title,
+      amount: Number(amount),
+      type,
+      category,
+      date
+    });
+
+    res.status(201).json({
+      success: true,
+      transaction
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to add transaction"
     });
   }
-
-  if (!["income", "expense"].includes(type)) {
-    return res.status(400).json({
-      message: "Invalid transaction type"
-    });
-  }
-
-  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-    return res.status(400).json({
-      message: "Amount must be greater than zero"
-    });
-  }
-
-  const transaction = {
-    id: Date.now().toString(),
-    title,
-    amount: Number(amount),
-    type,
-    category,
-    date
-  };
-
-  transactions.push(transaction);
-
-  res.status(201).json(transaction);
 });
 
 // UPDATE transaction
-router.put("/:id", (req, res) => {
-  const { id } = req.params;
+router.put("/:id", async (req, res) => {
+  try {
+    const allowedFields = [
+      "title",
+      "amount",
+      "type",
+      "category",
+      "date"
+    ];
 
-  const index = transactions.findIndex(
-    (item) => item.id === id
-  );
+    const updates = {};
 
-  if (index === -1) {
-    return res.status(404).json({
-      message: "Transaction not found"
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updates[field] = req.body[field];
+      }
+    }
+
+    if (
+      updates.amount !== undefined &&
+      (!Number.isFinite(Number(updates.amount)) ||
+        Number(updates.amount) <= 0)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid amount"
+      });
+    }
+
+    if (
+      updates.type !== undefined &&
+      !["income", "expense"].includes(updates.type)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid transaction type"
+      });
+    }
+
+    if (updates.amount !== undefined) {
+      updates.amount = Number(updates.amount);
+    }
+
+    const transaction = await Transaction.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        user: req.userId
+      },
+      updates,
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!transaction) {
+      return res.status(404).json({
+        success: false,
+        message: "Transaction not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      transaction
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update transaction"
     });
   }
-
-  const { title, amount, type, category, date } = req.body;
-
-  if (
-    !title ||
-    !category ||
-    !date ||
-    !Number.isFinite(Number(amount)) ||
-    Number(amount) <= 0 ||
-    !["income", "expense"].includes(type)
-  ) {
-    return res.status(400).json({
-      message: "Invalid transaction details"
-    });
-  }
-
-  transactions[index] = {
-    id,
-    title,
-    amount: Number(amount),
-    type,
-    category,
-    date
-  };
-
-  res.json(transactions[index]);
 });
 
 // DELETE transaction
-router.delete("/:id", (req, res) => {
-  const { id } = req.params;
+router.delete("/:id", async (req, res) => {
+  try {
+    const transaction = await Transaction.findOneAndDelete({
+      _id: req.params.id,
+      user: req.userId
+    });
 
-  const initialLength = transactions.length;
+    if (!transaction) {
+      return res.status(404).json({
+        success: false,
+        message: "Transaction not found"
+      });
+    }
 
-  transactions = transactions.filter(
-    (item) => item.id !== id
-  );
+    res.json({
+      success: true,
+      message: "Transaction deleted successfully"
+    });
 
-  if (transactions.length === initialLength) {
-    return res.status(404).json({
-      message: "Transaction not found"
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to delete transaction"
     });
   }
-
-  res.json({
-    message: "Transaction deleted successfully"
-  });
 });
 
 module.exports = router;

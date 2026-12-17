@@ -1,9 +1,8 @@
 
+
 import axios from "axios";
 
 const API_URL = import.meta.env.VITE_API_URL;
-
-console.log("Backend URL:", API_URL);
 
 const api = axios.create({
   baseURL: API_URL,
@@ -13,24 +12,21 @@ const api = axios.create({
   timeout: 30000
 });
 
+// Attach authentication token
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
+  return config;
+});
+
 // Get transactions
 export const getTransactions = async () => {
-  try {
-    const response = await api.get("/api/transactions");
-
-    console.log("Fetched transactions:", response.data);
-
-    return response.data;
-
-  } catch (error) {
-    console.error("Fetch error:", {
-      message: error.message,
-      status: error.response?.status,
-      data: error.response?.data
-    });
-
-    throw error;
-  }
+  const response = await api.get("/api/transactions");
+  return response.data;
 };
 
 // Add transaction

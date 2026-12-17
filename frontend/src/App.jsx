@@ -1,13 +1,14 @@
 
-
 import { useEffect, useState } from "react";
 import "./App.css";
+
 import Register from "./Register";
 import Login from "./Login";
-import axios from "axios";
 
 import TransactionForm from "./components/TransactionForm";
 import EditTransaction from "./components/EditTransaction";
+
+import { registerUser, loginUser } from "./services/authService";
 
 import {
   getTransactions,
@@ -16,58 +17,80 @@ import {
   deleteTransaction
 } from "./services/transactionService";
 
-const API_URL = process.env.REACT_APP_API_URL;
-
 function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    localStorage.getItem("isLoggedIn") === "true"
+  const [token, setToken] = useState(
+    localStorage.getItem("token")
   );
+
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("user")) || null;
+    } catch {
+      return null;
+    }
+  });
 
   const [showRegister, setShowRegister] = useState(false);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
+  // Save authentication
+  const saveSession = (data) => {
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.user));
+
+    setToken(data.token);
+    setUser(data.user);
+  };
+
   // Login
   const handleLogin = async (credentials) => {
     try {
-      console.log("Login details:", credentials);
+      const data = await loginUser(credentials);
 
-      localStorage.setItem("isLoggedIn", "true");
-      setIsLoggedIn(true);
+      saveSession(data);
+
+      alert("Login successful!");
+
     } catch (error) {
-      alert("Login failed");
+      console.error("Login error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to login"
+      );
     }
   };
 
   // Register
   const handleRegister = async (userData) => {
     try {
-      await axios.post(
-        `${API_URL}/api/auth/register`,
-        userData
-      );
+      const data = await registerUser(userData);
 
-      alert("Registration successful!");
+      saveSession(data);
 
-      localStorage.setItem("isLoggedIn", "true");
-      setIsLoggedIn(true);
+      alert("Account created successfully!");
 
     } catch (error) {
       console.error("Registration error:", error);
 
       alert(
         error.response?.data?.message ||
-        "Registration failed"
+        "Unable to create account"
       );
     }
   };
 
   // Logout
   const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    setIsLoggedIn(false);
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    setToken(null);
+    setUser(null);
     setTransactions([]);
+    setEditingId(null);
   };
 
   // Fetch transactions
@@ -76,41 +99,44 @@ function App() {
       setLoading(true);
 
       const data = await getTransactions();
+
       setTransactions(data);
 
     } catch (error) {
-      console.error("Fetch error:", error.response?.data || error.message);
-      alert("Unable to fetch transactions");
+      console.error("Fetch error:", error);
+
+      if (error.response?.status === 401) {
+        handleLogout();
+        alert("Your session expired. Please login again.");
+      } else {
+        alert("Unable to fetch transactions");
+      }
+
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (isLoggedIn) {
+    if (token) {
       fetchTransactions();
     }
-  }, [isLoggedIn]);
+  }, [token]);
 
   // Add transaction
   const handleAdd = async (transaction) => {
     try {
-      console.log("Adding transaction:", transaction);
-
       const newTransaction = await addTransaction(transaction);
 
       setTransactions((prev) => [
-        ...prev,
-        newTransaction
+        newTransaction,
+        ...prev
       ]);
 
       alert("Transaction added successfully!");
 
     } catch (error) {
-      console.error(
-        "Add transaction error:",
-        error.response?.data || error.message
-      );
+      console.error("Add error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -119,12 +145,12 @@ function App() {
     }
   };
 
-  // Edit
+  // Edit transaction
   const handleEdit = (transaction) => {
-    setEditingId(transaction.id);
+    setEditingId(transaction._id || transaction.id);
   };
 
-  // Update
+  // Update transaction
   const handleUpdate = async (id, updatedData) => {
     try {
       const updatedTransaction = await updateTransaction(
@@ -134,7 +160,9 @@ function App() {
 
       setTransactions((prev) =>
         prev.map((item) =>
-          item.id === id ? updatedTransaction : item
+          (item._id || item.id) === id
+            ? updatedTransaction
+            : item
         )
       );
 
@@ -143,41 +171,57 @@ function App() {
       alert("Transaction updated successfully!");
 
     } catch (error) {
-      console.error("Update error:", error.response?.data || error.message);
-      alert("Unable to update transaction");
+      console.error("Update error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to update transaction"
+      );
     }
   };
 
-  // Delete
+  // Delete transaction
   const handleDelete = async (id) => {
     try {
       await deleteTransaction(id);
 
       setTransactions((prev) =>
-        prev.filter((item) => item.id !== id)
+        prev.filter((item) =>
+          (item._id || item.id) !== id
+        )
       );
 
       alert("Transaction deleted successfully!");
 
     } catch (error) {
-      console.error("Delete error:", error.response?.data || error.message);
-      alert("Unable to delete transaction");
+      console.error("Delete error:", error);
+
+      alert(
+        error.response?.data?.message ||
+        "Unable to delete transaction"
+      );
     }
   };
 
   // Calculate totals
   const income = transactions
     .filter((item) => item.type === "income")
-    .reduce((total, item) => total + Number(item.amount), 0);
+    .reduce(
+      (total, item) => total + Number(item.amount),
+      0
+    );
 
   const expenses = transactions
     .filter((item) => item.type === "expense")
-    .reduce((total, item) => total + Number(item.amount), 0);
+    .reduce(
+      (total, item) => total + Number(item.amount),
+      0
+    );
 
   const balance = income - expenses;
 
-  // Login / Register
-  if (!isLoggedIn) {
+  // Login / Register screen
+  if (!token) {
     return showRegister ? (
       <Register
         onRegister={handleRegister}
@@ -199,9 +243,17 @@ function App() {
     <div className="dashboard">
 
       <header>
-        <h1>Smart Expense Tracker</h1>
+        <div>
+          <h1>Smart Expense Tracker</h1>
+          {user && (
+            <p>Welcome, {user.name}!</p>
+          )}
+        </div>
 
-        <button className="logout" onClick={handleLogout}>
+        <button
+          className="logout"
+          onClick={handleLogout}
+        >
           Logout
         </button>
       </header>
@@ -219,34 +271,43 @@ function App() {
       {transactions.length === 0 ? (
         <p>No transactions yet.</p>
       ) : (
-        transactions.map((item) => (
-          <div key={item.id} className="transaction-item">
+        transactions.map((item) => {
+          const id = item._id || item.id;
 
-            {editingId === item.id ? (
-              <EditTransaction
-                transaction={item}
-                onUpdate={handleUpdate}
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <>
-                <h3>{item.title}</h3>
-                <p>₹{item.amount}</p>
-                <p>{item.type} - {item.category}</p>
-                <p>{item.date}</p>
+          return (
+            <div key={id} className="transaction-item">
 
-                <button onClick={() => handleEdit(item)}>
-                  Edit
-                </button>
+              {editingId === id ? (
+                <EditTransaction
+                  transaction={item}
+                  onUpdate={handleUpdate}
+                  onCancel={() => setEditingId(null)}
+                />
+              ) : (
+                <>
+                  <h3>{item.title}</h3>
 
-                <button onClick={() => handleDelete(item.id)}>
-                  Delete
-                </button>
-              </>
-            )}
+                  <p>₹{item.amount}</p>
 
-          </div>
-        ))
+                  <p>
+                    {item.type} - {item.category}
+                  </p>
+
+                  <p>{item.date}</p>
+
+                  <button onClick={() => handleEdit(item)}>
+                    Edit
+                  </button>
+
+                  <button onClick={() => handleDelete(id)}>
+                    Delete
+                  </button>
+                </>
+              )}
+
+            </div>
+          );
+        })
       )}
 
     </div>
@@ -254,3 +315,4 @@ function App() {
 }
 
 export default App;
+

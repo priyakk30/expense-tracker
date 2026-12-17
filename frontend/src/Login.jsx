@@ -1,60 +1,65 @@
+
 import { useState } from "react";
-import './Login.css';
 
 function Login({ onLogin, onShowingRegister }) {
-    const [email, setEmail] = useState("");
-    const  [password, setPassword] = useState("");
-    const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    function handleSubmit(event) {
-        event.preventDefault();
-        setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-        if(!email.trim() || !password.trim()) {
-            setError("Please enter email and password");
-            return;
-        }
-        onLogin({ email, password });
+    try {
+      setLoading(true);
+
+      await onLogin({
+        email,
+        password
+      });
+
+    } finally {
+      setLoading(false);
     }
-    return (
-        <div className="auth-container">
-            <div className="auth-card">
-                <h1>Welcome!</h1>
-                <p>Login to manage and track your expenses</p>
+  };
 
-                <form onSubmit={handleSubmit}>
-                    <label>Email</label>
-                    <input
-                    type="email"
-                    placeholder="Enter your email"
-                    value={email}
-                    onChange={(e) => {setEmail(e.target.value)}}
-                    required 
-                    />
+  return (
+    <div className="auth-container">
+      <form onSubmit={handleSubmit} className="auth-form">
+        <h1>Smart Expense Tracker</h1>
+        <h2>Login</h2>
 
-                    <label>Password</label>
-                    <input
-                    type="password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => {setPassword(e.target.value)}}
-                    required
-                    />
+        <input
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-                    {error && <p className="auth-error">{error}</p>}
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-                    <button type="submit">Login</button>
-                </form>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
 
-                <p className="auth-switch">
-                    Don't have an account?{" "}
-                    <span onClick={onShowingRegister}>
-                        Register
-                    </span>
-                </p>
-            </div>
-        </div>
-    );
+        <p>
+          Don't have an account?{" "}
+          <button
+            type="button"
+            onClick={onShowingRegister}
+          >
+            Create Account
+          </button>
+        </p>
+      </form>
+    </div>
+  );
 }
 
 export default Login;

@@ -1,75 +1,74 @@
-import { useState } from "react";
-import './Login.css';
 
+import { useState } from "react";
 
 function Register({ onRegister, onShowLogin }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !password.trim()) {
-      setError("Please fill in all fields");
-      return;
+    try {
+      setLoading(true);
+
+      await onRegister({
+        name,
+        email,
+        password
+      });
+
+    } finally {
+      setLoading(false);
     }
-
-    if (password.length < 6) {
-      setError("Password must contain at least 6 characters");
-      return;
-    }
-
-    onRegister({ name, email, password });
-  }
+  };
 
   return (
     <div className="auth-container">
-      <div className="auth-card">
-        <h1>Create Account</h1>
-        <p>Track and manage your expenses</p>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <h1>Smart Expense Tracker</h1>
+        <h2>Create Account</h2>
 
-        <form onSubmit={handleSubmit}>
-          <label>Name</label>
-          <input
-            type="text"
-            placeholder="Enter your name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
+        <input
+          type="text"
+          placeholder="Full name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+        />
 
-          <label>Email</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+        <input
+          type="email"
+          placeholder="Email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-          <label>Password</label>
-          <input
-            type="password"
-            placeholder="Create a password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={6}
-            required
-          />
+        <input
+          type="password"
+          placeholder="Create password (minimum 8 characters)"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          minLength={8}
+          required
+        />
 
-          {error && <p className="auth-error">{error}</p>}
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating account..." : "Create Account"}
+        </button>
 
-          <button type="submit">Register</button>
-        </form>
-
-        <p className="auth-switch">
+        <p>
           Already have an account?{" "}
-          <span onClick={onShowLogin}>Login</span>
+          <button
+            type="button"
+            onClick={onShowLogin}
+          >
+            Login
+          </button>
         </p>
-      </div>
+      </form>
     </div>
   );
 }
