@@ -246,7 +246,7 @@ function App() {
         <div>
           <h1>Smart Expense Tracker</h1>
           {user && (
-            <p>Welcome, {user.name}!</p>
+            <p className="para">Welcome, {user.name}!</p>
           )}
         </div>
 

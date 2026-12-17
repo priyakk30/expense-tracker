@@ -206,3 +206,10 @@ form button:hover {
   padding: 10px;
   margin-bottom: 30px;
 }
+.para{
+  text-align: center;
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: black;
+}
