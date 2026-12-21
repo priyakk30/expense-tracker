@@ -8,15 +8,15 @@
 
 body {
   font-family: 'Poppins', Arial, sans-serif;
-  background: #f4f7fb;
-  color: #2d3748;
+  background: #d1dcec;
+  color: #222d42;
   padding: 30px 15px;
 }
 
 /* Main Heading */
 h1 {
   text-align: center;
-  color: #2563eb;
+  color: #200861;
   font-size: 45px;
   margin-bottom: 50px;
   font-weight: 700;
