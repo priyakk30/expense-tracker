@@ -266,8 +266,6 @@ function App() {
 
       <TransactionForm onAdd={handleAdd} />
 
-      <h2>Transaction History</h2>
-
            <h2 className="history-title">Transaction History</h2>
 
          {transactions.length === 0 ? (
