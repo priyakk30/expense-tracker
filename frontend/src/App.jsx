@@ -268,51 +268,94 @@ function App() {
 
       <h2>Transaction History</h2>
 
-      {transactions.length === 0 ? (
-        <p>No transactions yet.</p>
-      ) : (
-        transactions.map((item) => {
-          const id = item._id || item.id;
+           <h2 className="history-title">Transaction History</h2>
 
-          return (
-            <div key={id} className="transaction-item">
+         {transactions.length === 0 ? (
+  <p className="empty-history">
+    No transactions yet.
+  </p>
+    ) : (
+  <div className="transaction-list">
+    {transactions.map((item) => {
+      const id = item._id || item.id;
+      const isIncome = item.type === "income";
 
-              {editingId === id ? (
-                <EditTransaction
-                  transaction={item}
-                  onUpdate={handleUpdate}
-                  onCancel={() => setEditingId(null)}
-                />
-              ) : (
-                <>
+      return (
+        <div
+          key={id}
+          className={`transaction-item ${
+            isIncome ? "income-item" : "expense-item"
+          }`}
+        >
+          {editingId === id ? (
+            <EditTransaction
+              transaction={item}
+              onUpdate={handleUpdate}
+              onCancel={() => setEditingId(null)}
+            />
+          ) : (
+            <>
+              <div className="transaction-info">
+                <div className="transaction-icon">
+                  {isIncome ? "↗" : "↘"}
+                </div>
+
+                <div className="transaction-details">
                   <h3>{item.title}</h3>
 
-                  <p>₹{item.amount}</p>
-
-                  <p>
-                    {item.type} - {item.category}
+                  <p className="transaction-category">
+                    {item.category}
                   </p>
 
-                  <p>{item.date}</p>
+                  <p className="transaction-date">
+                    {item.date}
+                  </p>
+                </div>
+              </div>
 
-                  <button onClick={() => handleEdit(item)}>
+              <div className="transaction-right">
+                <h3
+                  className={`transaction-amount ${
+                    isIncome ? "income-amount" : "expense-amount"
+                  }`}
+                >
+                  {isIncome ? "+" : "-"}₹
+                  {Number(item.amount).toFixed(2)}
+                </h3>
+
+                <span
+                  className={`transaction-type ${
+                    isIncome ? "income-badge" : "expense-badge"
+                  }`}
+                >
+                  {isIncome ? "Income" : "Expense"}
+                </span>
+
+                <div className="transaction-actions">
+                  <button
+                    className="edit-btn"
+                    onClick={() => handleEdit(item)}
+                  >
                     Edit
                   </button>
 
-                  <button onClick={() => handleDelete(id)}>
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDelete(id)}
+                  >
                     Delete
                   </button>
-                </>
-              )}
-
-            </div>
-          );
-        })
-      )}
-
-    </div>
-  );
-}
-
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      );
+    })}
+            
+  </div>
+  )};
+  </div>
+  )}
 export default App;
 
